@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アラビア語学習 - Arabic Learning</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #D4941D;
+            --secondary: #1A4D6D;
+            --accent: #C17333;
+            --bg: #FBF8F3;
+            --card-bg: #FFFFFF;
+            --text: #2C2416;
+            --text-light: #6B5D4F;
+            --success: #4A9D5F;
+            --error: #C24D4D;
+            --shadow: rgba(42, 32, 20, 0.1);
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #FBF8F3 0%, #F5EFE6 100%);
+            color: var(--text);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(212, 148, 29, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(26, 77, 109, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .geometric-pattern {
+            position: fixed;
+            top: -10%;
+            right: -5%;
+            width: 600px;
+            height: 600px;
+            opacity: 0.03;
+            transform: rotate(15deg);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            font-weight: 400;
+        }
+
+        .arabic-text {
+            font-family: 'Noto Sans Arabic', sans-serif;
+            direction: rtl;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 1s ease-out 0.2s both;
+        }
+
+        .mode-btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 3px solid var(--primary);
+            background: var(--card-bg);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 148, 29, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .mode-btn:hover::before {
+            left: 100%;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .flashcard-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .card-wrapper {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 350px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px var(--shadow);
+            border: 2px solid rgba(212, 148, 29, 0.2);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FBF8F3 100%);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, var(--secondary) 0%, #2A6A8E 100%);
+            color: white;
+        }
+
+        .card-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .card-back .card-label {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .card-content {
+            font-size: 3rem;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .card-hint {
+            margin-top: 2rem;
+            font-size: 0.95rem;
+            color: var(--text-light);
+            opacity: 0.6;
+        }
+
+        .card-back .card-hint {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .card-navigation {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(212, 148, 29, 0.3);
+        }
+
+        .nav-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 148, 29, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .card-counter {
+            font-size: 1.1rem;
+            color: var(--text);
+            font-weight: 600;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .quiz-progress {
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(212, 148, 29, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px rgba(212, 148, 29, 0.5);
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px var(--shadow);
+            margin-bottom: 2rem;
+            border: 2px solid rgba(212, 148, 29, 0.2);
+        }
+
+        .question-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 3.5rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--secondary);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .option-btn {
+            padding: 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border: 3px solid var(--primary);
+            background: var(--card-bg);
+            color: var(--text);
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(212, 148, 29, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .option-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow);
+            border-color: var(--accent);
+        }
+
+        .option-btn.correct {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option-btn.incorrect {
+            background: var(--error);
+            border-color: var(--error);
+            color: white;
+            animation: shake 0.5s ease;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .quiz-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .results-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 4rem 3rem;
+            box-shadow: 0 10px 40px var(--shadow);
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+            animation: scaleIn 0.6s ease-out;
+            border: 2px solid rgba(212, 148, 29, 0.2);
+        }
+
+        .results-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 2rem;
+        }
+
+        .results-score {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .results-message {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        .restart-btn {
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(212, 148, 29, 0.3);
+        }
+
+        .restart-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 148, 29, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes correctPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-10px);
+            }
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+/* --- ここから追加 --- */
+.audio-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--primary);
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    vertical-align: middle;
+    margin-right: 10px; /* アラビア語は右書きなので、右に余白 */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.audio-btn:hover {
+    background-color: rgba(212, 148, 29, 0.1);
+    transform: scale(1.1);
+}
+
+.audio-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+/* --- ここまで追加 --- */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .mode-selector {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .flashcard {
+                height: 300px;
+            }
+
+            .card-content {
+                font-size: 2rem;
+            }
+
+            .question-text {
+                font-size: 2.5rem;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <svg class="geometric-pattern" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <pattern id="pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M0 20 L20 0 L40 20 L20 40 Z" fill="none" stroke="currentColor" stroke-width="0.5"/>
+                <circle cx="20" cy="20" r="3" fill="currentColor"/>
+            </pattern>
+        </defs>
+        <rect width="200" height="200" fill="url(#pattern)"/>
+    </svg>
+
+    <div class="container">
+        <header>
+            <h1>アラビア語学習</h1>
+            <p class="subtitle">Arabic Vocabulary Practice</p>
+        </header>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('flashcard')">
+                フラッシュカード
+            </button>
+            <button class="mode-btn" onclick="switchMode('quiz')">
+                クイズ
+            </button>
+        </div>
+
+        <div id="app"></div>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { arabic: 'استثمار', japanese: '投資', reading: 'istithmār' },
+            { arabic: 'شهرة', japanese: '名声', reading: 'shuhra' },
+            { arabic: 'مبارزة', japanese: '対戦', reading: 'mubāraza' },
+            { arabic: 'سيف', japanese: '剣', reading: 'sayf' },
+            { arabic: 'عبّر عن', japanese: '表明する・を表現する', reading: 'ʿabbara ʿan' },
+            { arabic: 'سعادة', japanese: '喜び', reading: 'saʿāda' },
+            { arabic: 'خطوة', japanese: '一歩', reading: 'khuṭwa' },
+            { arabic: 'إطلاق', japanese: 'リリース', reading: 'iṭlāq' },
+            { arabic: 'عكف على', japanese: '専心する', reading: 'ʿakafa ʿalā' },
+            { arabic: 'خبير', japanese: '専門家', reading: 'khabīr' },
+            { arabic: 'صناعة', japanese: '作成すること', reading: 'ṣināʿa' },
+            { arabic: 'نشط', japanese: '活躍する', reading: 'nashiṭa' },
+            { arabic: 'مجال', japanese: 'ジャンル', reading: 'majāl' },
+            { arabic: 'زي', japanese: '服', reading: 'zayy' },
+            { arabic: 'ملك', japanese: '所有する', reading: 'malaka' },
+            { arabic: 'خط', japanese: '（製造）ライン・線', reading: 'khaṭṭ' },
+            { arabic: 'مؤكّد أنّ', japanese: 'であることは確かだ', reading: "mu'akkad anna" },
+            { arabic: 'زاد من', japanese: 'を増す', reading: 'zāda min' },
+            { arabic: 'ليس فحسب بل', japanese: 'not only but also', reading: 'laysa faḥasb bal' },
+            { arabic: 'مصمّم', japanese: 'デザイナー', reading: 'muṣammim' },
+            { arabic: 'موائمة', japanese: '調和させること', reading: 'muwāama' },
+            { arabic: 'موضة', japanese: 'モード・流行', reading: 'mōḍa' }
+        ];
+
+        let currentMode = 'flashcard';
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let quizIndex = 0;
+        let score = 0;
+        let answered = false;
+        let shuffledVocab = [];
+
+        function playAudio(event, text){
+            // prevent upssidedowning the cards
+            event.stopPropagation();
+
+            //ブラウザの読み上げ機能を使う
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA'; // Make it Arabic(saudiarabia)
+            utterance.rate = 0.9;  // speak slowly
+            window.speechSynthesis.speak(utterance);
+
+        }    
+
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const buttons = document.querySelectorAll('.mode-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (mode === 'flashcard') {
+                renderFlashcard();
+            } else {
+                startQuiz();
+            }
+        }
+
+        function renderFlashcard() {
+            isFlipped = false;
+            const word = vocabulary[currentCardIndex];
+            const app = document.getElementById('app');
+            
+            app.innerHTML = `
+                <div class="flashcard-container">
+                    <div class="card-wrapper">
+                        <div class="flashcard" onclick="flipCard()">
+                            <div class="card-face card-front">
+                                <div class="card-label">アラビア語 - Arabic</div>
+                                <div class="card-content .arabic-text">
+                                    ${word.arabic}
+                                    <button class = "audio-btn" onclick="playAudio(event, '${word.arabic}')"
+                                        <svg viewbox="0 0 24 24"><path d="M3 9v6h4l5 5v4L7 9H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                                    </button>
+                            </div>
+                                <div class="card-hint">クリックして日本語を表示</div>
+                            </div>
+                            <div class="card-face card-back">
+                                <div class="card-label">日本語 - Japanese</div>
+                                <div class="card-content">${word.japanese}</div>
+                                <div class="card-hint">クリックして戻る</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-navigation">
+                        <button class="nav-btn" onclick="previousCard()" ${currentCardIndex === 0 ? 'disabled' : ''}>
+                            ← 前へ
+                        </button>
+                        <div class="card-counter">
+                            ${currentCardIndex + 1} / ${vocabulary.length}
+                        </div>
+                        <button class="nav-btn" onclick="nextCard()" ${currentCardIndex === vocabulary.length - 1 ? 'disabled' : ''}>
+                            次へ →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            const card = document.querySelector('.flashcard');
+            card.classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (currentCardIndex < vocabulary.length - 1) {
+                currentCardIndex++;
+                renderFlashcard();
+            }
+        }
+
+        function previousCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                renderFlashcard();
+            }
+        }
+
+        function startQuiz() {
+            quizIndex = 0;
+            score = 0;
+            answered = false;
+            shuffledVocab = [...vocabulary].sort(() => Math.random() - 0.5);
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            if (quizIndex >= shuffledVocab.length) {
+                showResults();
+                return;
+            }
+
+            answered = false;
+            const currentWord = shuffledVocab[quizIndex];
+            const options = generateOptions(currentWord);
+            const app = document.getElementById('app');
+
+            app.innerHTML = `
+                <div class="quiz-container">
+                    <div class="quiz-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${(quizIndex / shuffledVocab.length) * 100}%"></div>
+                        </div>
+                        <div class="progress-text">
+                            問題 ${quizIndex + 1} / ${shuffledVocab.length} - 正解数: ${score}
+                        </div>
+                    </div>
+                    <div class="question-card">
+                        <div class="question-label">このアラビア語の意味は？</div>
+                        <div class="question-text arabic-text">
+                            ${currentWord.arabic}   
+                            <button class="audio-btn" onclick="playAudio(event, '${currentWord.arabic}')" title="voice">
+                                <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                            </button>
+                        </div>
+                        <div class="options">
+                            ${options.map((opt, idx) => `
+                                <button class="option-btn" onclick="checkAnswer(${idx}, '${currentWord.japanese}')" data-answer="${opt}">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="quiz-actions">
+                        <button class="nav-btn" onclick="nextQuiz()" id="nextBtn" style="display: none;">
+                            次の問題 →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateOptions(correctWord) {
+            const options = [correctWord.japanese];
+            const otherWords = vocabulary.filter(w => w.japanese !== correctWord.japanese);
+            
+            while (options.length < 4 && otherWords.length > 0) {
+                const randomIndex = Math.floor(Math.random() * otherWords.length);
+                const randomWord = otherWords[randomIndex];
+                if (!options.includes(randomWord.japanese)) {
+                    options.push(randomWord.japanese);
+                }
+                otherWords.splice(randomIndex, 1);
+            }
+            
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function checkAnswer(selectedIndex, correctAnswer) {
+            if (answered) return;
+            answered = true;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            const selectedButton = buttons[selectedIndex];
+            const selectedAnswer = selectedButton.dataset.answer;
+
+            if (selectedAnswer === correctAnswer) {
+                selectedButton.classList.add('correct');
+                score++;
+            } else {
+                selectedButton.classList.add('incorrect');
+                buttons.forEach(btn => {
+                    if (btn.dataset.answer === correctAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            buttons.forEach(btn => btn.disabled = true);
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function nextQuiz() {
+            quizIndex++;
+            renderQuiz();
+        }
+
+        function showResults() {
+            const app = document.getElementById('app');
+            const percentage = Math.round((score / shuffledVocab.length) * 100);
+            let message = '';
+
+            if (percentage >= 90) {
+                message = '素晴らしい！完璧です！🌟';
+            } else if (percentage >= 70) {
+                message = 'とても良くできました！👏';
+            } else if (percentage >= 50) {
+                message = '良い調子です！もう少し！💪';
+            } else {
+                message = '復習が必要ですね。頑張りましょう！📚';
+            }
+
+            app.innerHTML = `
+                <div class="results-container">
+                    <div class="results-title">クイズ完了！</div>
+                    <div class="results-score">${score} / ${shuffledVocab.length}</div>
+                    <div class="results-message">${message}</div>
+                    <div class="results-message">正答率: ${percentage}%</div>
+                    <button class="restart-btn" onclick="startQuiz()">もう一度挑戦</button>
+                </div>
+            `;
+        }
+
+        // Initialize
+        renderFlashcard();
+    </script>
+</body>
+</html>

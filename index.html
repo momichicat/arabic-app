@@ -498,6 +498,33 @@
             }
         }
 
+/* --- ここから追加 --- */
+.audio-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--primary);
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    vertical-align: middle;
+    margin-right: 10px; /* アラビア語は右書きなので、右に余白 */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.audio-btn:hover {
+    background-color: rgba(212, 148, 29, 0.1);
+    transform: scale(1.1);
+}
+
+.audio-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+/* --- ここまで追加 --- */
         @media (max-width: 768px) {
             h1 {
                 font-size: 2.5rem;
@@ -589,6 +616,19 @@
         let answered = false;
         let shuffledVocab = [];
 
+        function playAudio(event, text){
+            // prevent upssidedowning the cards
+            event.stopPropagation();
+
+            //ブラウザの読み上げ機能を使う
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA'; // Make it Arabic(saudiarabia)
+            utterance.rate = 0.9;  // speak slowly
+            window.speechSynthesis.speak(utterance);
+
+        }    
+
+
         function switchMode(mode) {
             currentMode = mode;
             const buttons = document.querySelectorAll('.mode-btn');
@@ -613,7 +653,12 @@
                         <div class="flashcard" onclick="flipCard()">
                             <div class="card-face card-front">
                                 <div class="card-label">アラビア語 - Arabic</div>
-                                <div class="card-content arabic-text">${word.arabic}</div>
+                                <div class="card-content .arabic-text">
+                                    ${word.arabic}
+                                    <button class = "audio-btn" onclick="playAudio(event, '${word.arabic}')"
+                                        <svg viewbox="0 0 24 24"><path d="M3 9v6h4l5 5v4L7 9H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                                    </button>
+                            </div>
                                 <div class="card-hint">クリックして日本語を表示</div>
                             </div>
                             <div class="card-face card-back">
@@ -689,7 +734,12 @@
                     </div>
                     <div class="question-card">
                         <div class="question-label">このアラビア語の意味は？</div>
-                        <div class="question-text arabic-text">${currentWord.arabic}</div>
+                        <div class="question-text arabic-text">
+                            ${currentWord.arabic}   
+                            <button class="audio-btn" onclick="playAudio(event, '${currentWord.arabic}')" title="voice">
+                                <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                            </button>
+                        </div>
                         <div class="options">
                             ${options.map((opt, idx) => `
                                 <button class="option-btn" onclick="checkAnswer(${idx}, '${currentWord.japanese}')" data-answer="${opt}">
